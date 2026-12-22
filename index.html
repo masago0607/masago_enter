@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fdf4f5">
+<title>真砂中同窓会 受付</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .page { max-width: 480px; margin: 0 auto; min-height: 100svh; background: var(--sakura); }
+  header { position: relative; height: 208px; overflow: hidden; }
+  header img { position: absolute; right: 0; bottom: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; }
+  header div { position: absolute; left: 20px; bottom: 46px; }
+  h1 { font-family: var(--mincho); font-weight: 600; font-size: 30px; line-height: 1.35; letter-spacing: .06em; color: var(--suou-deep); }
+  header p { font-family: var(--mincho); font-size: 15px; }
+  main { padding: 20px 20px 48px; }
+  .q { margin-bottom: 28px; }
+  .q h2 { margin-bottom: 8px; font-size: 18px; line-height: 1.5; }
+  .q .sub { margin-top: 6px; }
+  .hits { margin-top: 10px; border-top: 1px solid var(--suna); }
+  .hits button { display: flex; width: 100%; min-height: 56px; padding: 8px 4px; align-items: baseline; justify-content: space-between; gap: 12px; border: 0; border-bottom: 1px solid var(--suna); background: none; text-align: left; }
+  .hits button:active { background: #fff; }
+  .hits b { font-size: 19px; font-weight: 600; }
+  .hits small { color: var(--usuzumi); font-size: 13px; }
+  .chosen { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1.5px solid var(--suou); }
+  .chosen b { display: block; font-size: 22px; line-height: 1.4; }
+  .chosen .btn-text { flex: none; }
+  #notFound, #formError { margin-top: 16px; }
+  .ticket { text-align: center; }
+  .ticket h2 { font-family: var(--mincho); font-size: 22px; font-weight: 600; color: var(--suou-deep); }
+  .qr { width: min(280px, 78vw); margin: 16px auto 18px; padding: 6px; background: #fff; border: 1px solid var(--hana); }
+  .qr svg { display: block; width: 100%; }
+  .ticket .name { font-family: var(--mincho); font-size: 28px; font-weight: 600; line-height: 1.4; }
+  .ticket .meta { margin: 2px 0 22px; font-size: 17px; }
+  .closed h2 { font-family: var(--mincho); font-size: 22px; color: var(--suou-deep); margin-bottom: 8px; }
+  .fall { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+  .fall i { position: absolute; top: -24px; width: 15px; height: 17px; background: var(--hana); border-radius: 90% 10% 80% 20%; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translate(var(--dx), 108vh) rotate(var(--r)); } }
+  @media (prefers-reduced-motion: reduce) { .fall { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="trial" id="trial" hidden>試運転中</div>
+  <header>
+    <img src="sakura.svg" alt="">
+    <div><h1>真砂中同窓会</h1><p>入場受付</p></div>
+  </header>
+  <main>
+    <form id="form" novalidate>
+      <section class="q">
+        <h2 id="nameLabel">お名前</h2>
+        <div id="searchBox">
+          <input class="input" id="q" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="ひらがなで入力" aria-labelledby="nameLabel" aria-describedby="qHelp">
+          <p class="sub" id="qHelp" role="status">1文字入れると、その文字を含むお名前が出ます。</p>
+          <ul class="hits" id="hits" hidden></ul>
+          <button class="btn-text" type="button" id="noName" hidden>自分の名前がない</button>
+          <div class="notice" id="notFound" role="alert" hidden>お客様のお名前が名簿にございません。恐れ入りますが、お近くの幹事までお声掛けください。</div>
+        </div>
+        <div class="chosen" id="chosen" hidden><div><b id="cName"></b><span class="sub" id="cKana"></span></div><button class="btn-text" type="button" id="change">選び直す</button></div>
+      </section>
+      <div id="rest" hidden>
+        <section class="q">
+          <h2 id="clsLabel">中学3年のときのクラス</h2>
+          <div class="choices four" role="radiogroup" aria-labelledby="clsLabel">
+            <label class="choice"><input type="radio" name="cls" value="A"><span>A</span></label>
+            <label class="choice"><input type="radio" name="cls" value="B"><span>B</span></label>
+            <label class="choice"><input type="radio" name="cls" value="C"><span>C</span></label>
+            <label class="choice"><input type="radio" name="cls" value="D"><span>D</span></label>
+          </div>
+        </section>
+        <section class="q">
+          <h2 id="ageLabel">今日の年齢</h2>
+          <div class="choices two" role="radiogroup" aria-labelledby="ageLabel">
+            <label class="choice"><input type="radio" name="age" value="20歳以上"><span>20歳以上</span></label>
+            <label class="choice"><input type="radio" name="age" value="20歳未満"><span>20歳未満</span></label>
+          </div>
+          <p class="sub">20歳未満の方に、お酒はお出しできません。</p>
+        </section>
+        <button class="btn" type="submit" id="send">受付用のQRコードを出す</button>
+        <div class="notice" id="formError" role="alert" hidden></div>
+      </div>
+    </form>
+
+    <section class="ticket" id="ticket" tabindex="-1" hidden>
+      <h2>受付でこの画面をお見せください</h2>
+      <div class="qr" id="qr"></div>
+      <p class="name" id="tName"></p>
+      <p class="meta" id="tMeta"></p>
+      <p class="sub">画面を閉じても、同じスマートフォンで開き直せばまた表示されます。</p>
+      <button class="btn-text" type="button" id="again">ほかの人の入力をする</button>
+    </section>
+
+    <section class="closed" id="closed" hidden>
+      <h2>ただいま受付時間外です</h2>
+      <p>2027年1月11日（月・祝）の<br>17時から20時まで受け付けます。</p>
+    </section>
+  </main>
+</div>
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  var $ = App.$, el = App.el;
+  var base = null, basePeople = [], seq = 0, timer = 0, person = null, sending = false;
+
+  function screen(name) { ['form', 'ticket', 'closed'].forEach(function (id) { $(id).hidden = id !== name; }); }
+
+  // ── 名前を探す ──
+  function help(text) { $('qHelp').textContent = text; }
+  function render(q) {
+    var list = basePeople.filter(function (p) { return p.kana.indexOf(q) >= 0; });
+    $('hits').replaceChildren.apply($('hits'), list.map(function (p) {
+      return el('li', {}, el('button', { type: 'button', onclick: function () { choose(p); } }, [el('b', { text: p.name }), el('small', { text: p.kana })]));
+    }));
+    $('hits').hidden = !list.length;
+    $('noName').hidden = !list.length;
+    $('notFound').hidden = list.length > 0;
+    help(list.length ? list.length + '名見つかりました。お名前を選んでください。' : '');
+  }
+  function clearHits() { $('hits').hidden = $('noName').hidden = $('notFound').hidden = true; }
+  async function search() {
+    var raw = $('q').value.trim(), q = App.kana(raw), my = ++seq;
+    clearTimeout(timer);
+    if (!q) { clearHits(); help(raw ? 'ひらがなで入力してください。' : '1文字入れると、その文字を含むお名前が出ます。'); return; }
+    if (base && q.indexOf(base) >= 0) { render(q); return; }   // 前の結果の中から絞り込む（通信なし）
+    clearHits(); help('探しています');
+    timer = setTimeout(async function () {
+      var r = await App.api('search', { q: q });
+      if (my !== seq) return;
+      if (r.code === 'CLOSED') return screen('closed');
+      if (!r.ok) { help(r.message); return; }
+      base = r.q; basePeople = r.people; render(q);
+    }, 300);
+  }
+  function choose(p) {
+    person = p; clearHits();
+    $('cName').textContent = p.name; $('cKana').textContent = p.kana;
+    $('searchBox').hidden = true; $('chosen').hidden = $('rest').hidden = false; $('formError').hidden = true;
+    if (document.activeElement) document.activeElement.blur();
+    $('chosen').scrollIntoView({ block: 'center' });
+  }
+  function unchoose() {
+    person = null; $('searchBox').hidden = false; $('chosen').hidden = $('rest').hidden = true;
+    $('q').value = ''; search(); $('q').focus();
+  }
+  $('q').addEventListener('input', search);
+  $('change').addEventListener('click', unchoose);
+  $('noName').addEventListener('click', function () { $('notFound').hidden = false; $('notFound').scrollIntoView({ block: 'center' }); });
+
+  // ── 送信 ──
+  function error(msg) { $('formError').textContent = msg; $('formError').hidden = !msg; if (msg) $('formError').scrollIntoView({ block: 'nearest' }); }
+  $('form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (sending || !person) return;
+    var cls = this.elements.cls.value, age = this.elements.age.value;
+    if (!cls || !age) return error(!cls ? 'クラスを選んでください。' : '年齢を選んでください。');
+    error(''); sending = true; $('send').disabled = true; $('send').textContent = '名簿と照合しています';
+    var r = await App.api('enter', { id: person.id, cls: cls, age: age });
+    sending = false; $('send').disabled = false; $('send').textContent = '受付用のQRコードを出す';
+    if (r.code === 'CLOSED') return screen('closed');
+    if (!r.ok) return error(r.message);
+    var t = { token: r.token, name: r.name, cls: r.cls, age: r.age, trial: !$('trial').hidden };
+    App.store.set('msg_ticket', t); showTicket(t); petals(); $('ticket').focus({ preventScroll: true }); window.scrollTo(0, 0);
+  });
+
+  // ── 専用QR ──
+  function showTicket(t) {
+    App.drawQr($('qr'), t.token);
+    $('tName').textContent = t.name;
+    $('tMeta').textContent = t.cls + '組　' + t.age;
+    screen('ticket');
+  }
+  function reset() { App.store.del('msg_ticket'); $('form').reset(); error(''); unchoose(); screen('form'); }
+  $('again').addEventListener('click', reset);
+  function petals() {
+    var box = el('div', { 'class': 'fall', 'aria-hidden': 'true' });
+    for (var i = 0; i < 16; i++) box.append(el('i', { style: 'left:' + Math.random() * 100 + '%;--dx:' + (Math.random() * 120 - 60) + 'px;--r:' + (Math.random() * 720 - 360) + 'deg;animation-duration:' + (2.6 + Math.random() * 2) + 's;animation-delay:' + Math.random() * .9 + 's' }));
+    document.body.append(box); setTimeout(function () { box.remove(); }, 6000);
+  }
+
+  // ── 開いたとき ──
+  (async function () {
+    var saved = App.store.get('msg_ticket');
+    if (saved && saved.token) showTicket(saved);
+    var r = await App.api('info');
+    if (!r.ok) { if (!saved) help(r.message); return; }
+    $('trial').hidden = !r.trial;
+    if (!r.open) return screen('closed');
+    if (saved && saved.trial !== r.trial) reset();   // 試運転のQRは本番に持ち越さない
+  })();
+})();
+</script>
+</body>
+</html>

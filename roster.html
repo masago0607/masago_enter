@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>印刷用の名簿｜真砂中同窓会</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  @page { size: A4 portrait; margin: 11mm 14mm 10mm; }
+  body { background: #fff; color: #000; }
+  .tool { max-width: 182mm; margin: 0 auto; padding: 20px 16px; }
+  .tool .btn { max-width: 320px; margin: 12px 0; }
+  .tool .input { max-width: 320px; }
+  table { width: 100%; max-width: 182mm; margin: 0 auto; table-layout: fixed; border-collapse: collapse; font-size: 12.5pt; line-height: 1.25; }
+  table + table { break-before: page; margin-top: 12mm; }
+  thead { display: table-header-group; }
+  .title th { padding: 0 0 2.5mm; border: 0; text-align: left; font-family: var(--mincho); font-size: 15pt; font-weight: 600; }
+  .title span { float: right; font-family: var(--gothic); font-size: 10pt; font-weight: 400; padding-top: 1.5mm; }
+  .heads th { padding: 1mm; border-bottom: 1.2pt solid #000; font-size: 10pt; font-weight: 600; text-align: left; white-space: nowrap; }
+  tbody tr { height: 7.6mm; break-inside: avoid; }
+  td { padding: 0 1mm; border-bottom: .4pt solid #888; }
+  tr.first td { border-top: 1pt solid #000; }
+  td.g { width: 9mm; font-family: var(--mincho); font-size: 14pt; font-weight: 600; border-bottom-color: transparent; }
+  td.n { width: 12mm; text-align: right; padding-right: 3mm; font-variant-numeric: tabular-nums; }
+  td.k { font-size: 10.5pt; }
+  td.c { width: 14mm; text-align: center; }
+  td.b { width: 20mm; text-align: center; }
+  th.m { text-align: center !important; }
+  td.b i { display: inline-block; width: 5mm; height: 5mm; border: 1pt solid #000; vertical-align: middle; }
+  @media print { table + table { margin-top: 0; } .tool, .trial { display: none !important; } }
+</style>
+</head>
+<body>
+<div class="trial" id="trial" hidden>試運転中（名簿の内容は本番と同じです）</div>
+<div class="tool">
+  <form id="login" hidden><p><label for="pass">合言葉を入れると、名簿を表示します。</label></p><input class="input" id="pass" type="password" autocomplete="off"><button class="btn">名簿を表示する</button></form>
+  <p id="msg" role="status">名簿を読み込んでいます。</p>
+  <button class="btn" type="button" id="print" hidden>印刷する</button>
+</div>
+<div id="pages"></div>
+<template id="page"><table>
+  <colgroup><col style="width:9mm"><col style="width:12mm"><col><col><col style="width:16mm"><col style="width:20mm"><col style="width:20mm"></colgroup>
+  <thead>
+    <tr class="title"><th colspan="7">真砂中同窓会　受付名簿<span></span></th></tr>
+    <tr class="heads"><th></th><th class="m">No.</th><th>氏名</th><th>カナ</th><th class="m">クラス</th><th class="m">入場</th><th class="m">20歳未満</th></tr>
+  </thead>
+  <tbody></tbody>
+</table></template>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  var $ = App.$, el = App.el;
+  async function load(pass) {
+    $('login').hidden = true; $('msg').textContent = '名簿を読み込んでいます。';
+    var r = await App.api('status', { pass: pass });
+    if (!r.ok) { $('msg').textContent = r.message; $('login').hidden = false; return; }
+    // 1ページ30名ずつに分け、どのページでも先頭に「あ・か・さ…」の見出しを出す
+    var per = 30, pages = Math.ceil(r.people.length / per), out = [];
+    for (var n = 0; n < pages; n++) {
+      var t = $('page').content.firstElementChild.cloneNode(true), g = '';
+      t.querySelector('.title span').textContent = '2027年1月11日　全' + r.people.length + '名　' + (n + 1) + ' / ' + pages + 'ページ';
+      r.people.slice(n * per, (n + 1) * per).forEach(function (p) {
+        var first = p.group !== g; g = p.group;
+        t.tBodies[0].append(el('tr', { 'class': first ? 'first' : '' }, [el('td', { 'class': 'g', text: first ? g : '' }), el('td', { 'class': 'n', text: p.id }), el('td', { text: p.name }), el('td', { 'class': 'k', text: p.kana }), el('td', { 'class': 'c', text: p.cls }), el('td', { 'class': 'b' }, el('i')), el('td', { 'class': 'b' }, el('i'))]));
+      });
+      out.push(t);
+    }
+    $('pages').replaceChildren.apply($('pages'), out);
+    $('trial').hidden = !r.trial; $('print').hidden = false;
+    $('msg').textContent = r.people.length + '名の名簿です。A4・縦・倍率100%で印刷してください。';
+  }
+  $('login').addEventListener('submit', function (e) { e.preventDefault(); load($('pass').value); });
+  $('print').addEventListener('click', function () { window.print(); });
+  var s = App.staff.get();
+  if (s) load(s.pass); else { $('msg').textContent = ''; $('login').hidden = false; }
+})();
+</script>
+</body>
+</html>

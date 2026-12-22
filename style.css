@@ -1,0 +1,51 @@
+:root {
+  --sakura: #fdf4f5;      /* 桜：地の色 */
+  --hana: #f0bfcb;        /* 花びら */
+  --suou: #963a53;        /* 蘇芳：見出しとボタン */
+  --suou-deep: #7a2b42;
+  --sumi: #3d2b30;        /* 墨：本文 */
+  --usuzumi: #75616a;     /* 薄墨：補足 */
+  --suna: #ddd0c4;        /* 真砂：線 */
+  --ai: #1d4a78;          /* 藍：20歳未満だけに使う */
+  --wakaba: #4c7140;      /* 若葉：入場できた */
+  --mincho: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif CJK JP", "Noto Serif JP", serif;
+  --gothic: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--sakura); color: var(--sumi); font-family: var(--gothic); font-size: 16px; line-height: 1.7; font-feature-settings: "palt"; }
+[hidden] { display: none !important; }
+h1, h2, p, ul, dl, dd { margin: 0; padding: 0; }
+p, li { text-wrap: pretty; }
+ul { list-style: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--suou); outline-offset: 2px; }
+
+/* ボタン */
+.btn { display: block; width: 100%; min-height: 56px; padding: 12px 16px; border: 0; border-radius: 8px; background: var(--suou); color: #fff; font-size: 18px; font-weight: 600; }
+.btn:active { background: var(--suou-deep); }
+.btn:disabled { background: #cdbcc1; cursor: default; }
+.btn-line { background: #fff; color: var(--suou); border: 1.5px solid var(--suou); }
+.btn-line:active { background: var(--sakura); }
+.btn-text { display: inline-block; min-height: 44px; padding: 8px 4px; border: 0; background: none; color: var(--suou); text-decoration: underline; text-underline-offset: 4px; }
+
+.input { width: 100%; min-height: 56px; padding: 10px 14px; border: 1.5px solid #bfa3ab; border-radius: 8px; background: #fff; font-size: 18px; }
+.input::placeholder { color: #a08e94; }
+
+/* 選択ボタン（クラス・年齢） */
+.choices { display: grid; gap: 8px; border: 0; margin: 0; padding: 0; }
+.choices.four { grid-template-columns: repeat(4, 1fr); }
+.choices.two { grid-template-columns: repeat(2, 1fr); }
+.choice { position: relative; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice span { display: grid; place-items: center; min-height: 56px; border: 1.5px solid #bfa3ab; border-radius: 8px; background: #fff; font-size: 18px; }
+.choice input:checked + span { border-color: var(--suou); background: var(--suou); color: #fff; font-weight: 600; }
+.choice input:focus-visible + span { outline: 3px solid var(--suou); outline-offset: 2px; }
+
+/* 知らせ */
+.notice { padding: 14px 16px; border-left: 5px solid var(--suou); background: #fff; }
+.notice strong { display: block; font-size: 18px; }
+.trial { padding: 6px 12px; background: #ffe39b; color: #4a3500; text-align: center; font-size: 14px; font-weight: 600; }
+.sub { color: var(--usuzumi); font-size: 14px; }
+.error { color: #a3182f; font-weight: 600; }

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>受付係・幹事｜真砂中同窓会</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { background: #fff; }
+  .app { max-width: 520px; margin: 0 auto; min-height: 100svh; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; background: var(--sakura); border-bottom: 1px solid var(--hana); }
+  .bar b { font-family: var(--mincho); color: var(--suou-deep); }
+  .view { padding: 16px; }
+  .login { padding: 40px 20px; }
+  .login h1 { font-family: var(--mincho); font-size: 26px; color: var(--suou-deep); margin-bottom: 20px; }
+  .login label { display: block; margin: 0 0 6px; font-weight: 600; }
+  .login .input, .login .choices { margin-bottom: 22px; }
+  .choices.three { grid-template-columns: repeat(3, 1fr); }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); max-width: 520px; margin: 0 auto; padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid var(--suna); }
+  nav button { min-height: 64px; border: 0; border-top: 4px solid transparent; background: none; font-size: 15px; color: var(--usuzumi); }
+  nav button[aria-current="true"] { border-color: var(--suou); color: var(--suou-deep); font-weight: 600; }
+
+  .cam { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 8px; background: #2c2024; }
+  .cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cam::after { content: ""; position: absolute; inset: 14%; border: 3px solid #fff; border-radius: 6px; box-shadow: 0 0 0 100vmax rgba(44, 32, 36, .35); }
+  .cam p { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; padding: 24%; color: #fff; text-align: center; }
+  .under { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+  .under label { cursor: pointer; }
+  .under input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+  .who { padding: 6px 0 14px; }
+  .who .name { font-size: 40px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+  .who .kana { font-size: 17px; color: var(--usuzumi); }
+  .facts { display: grid; grid-template-columns: 1fr 1fr 1fr; border: 1px solid var(--suna); border-radius: 8px; margin-bottom: 12px; }
+  .facts div { padding: 8px 10px; text-align: center; }
+  .facts div + div { border-left: 1px solid var(--suna); }
+  .facts dt { font-size: 13px; color: var(--usuzumi); }
+  .facts dd { font-size: 26px; font-weight: 600; line-height: 1.3; }
+  .age { padding: 12px 14px; margin-bottom: 14px; border: 1.5px solid var(--suna); border-radius: 8px; text-align: center; font-size: 22px; font-weight: 600; }
+  .age.minor { border-color: var(--ai); background: var(--ai); color: #fff; font-size: 26px; }
+  .age small { display: block; font-size: 16px; font-weight: 400; }
+  .stack > * + * { margin-top: 12px; }
+  .notice.warn { border-color: #c98a00; background: #fff6de; }
+  .notice.stop { border-color: #a3182f; background: #fdebed; }
+  .notice.done { border-color: var(--wakaba); background: #eff5ec; }
+  .todo { border-top: 1px solid var(--suna); }
+  .todo li { padding: 12px 2px; border-bottom: 1px solid var(--suna); font-size: 18px; }
+  .todo b { font-size: 21px; }
+  .seal { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 14px; border-radius: 8px; background: var(--ai); color: #fff; font-size: 19px; font-weight: 600; }
+  .seal input { appearance: none; width: 30px; height: 30px; flex: none; margin: 0; border-radius: 5px; background: #fff; display: grid; place-items: center; }
+  .seal input:checked::after { content: ""; width: 9px; height: 16px; margin-top: -4px; border: solid var(--ai); border-width: 0 4px 4px 0; transform: rotate(45deg); }
+
+  .count { display: flex; align-items: baseline; gap: 10px; }
+  .count b { font-size: 56px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .count span { font-size: 18px; }
+  .bargraph { height: 10px; margin: 8px 0 6px; background: var(--sakura); border: 1px solid var(--hana); border-radius: 5px; overflow: hidden; }
+  .bargraph i { display: block; height: 100%; background: var(--suou); }
+  .rows .grp { padding: 14px 0 2px; color: var(--suou-deep); font-family: var(--mincho); font-weight: 600; border-bottom: 1px solid var(--hana); }
+  .rows .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 56px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--suna); background: none; text-align: left; }
+  .rows .row b { font-size: 18px; font-weight: 600; display: block; line-height: 1.4; }
+  .rows .row .sub { font-size: 13px; }
+  .rows .row > span:last-child, .rows .row > button { flex: none; }
+  .in { color: var(--wakaba); font-weight: 600; font-size: 14px; }
+  .links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="trial" id="trial" hidden>試運転中（記録は本番に残りません）</div>
+<div class="app">
+  <form class="login" id="login" hidden>
+    <h1>受付係・幹事</h1>
+    <label for="pass">合言葉</label>
+    <input class="input" id="pass" type="password" autocomplete="off">
+    <label id="deskLabel">自分の場所</label>
+    <div class="choices three" role="radiogroup" aria-labelledby="deskLabel">
+      <label class="choice"><input type="radio" name="desk" value="受付1"><span>受付1</span></label>
+      <label class="choice"><input type="radio" name="desk" value="受付2"><span>受付2</span></label>
+      <label class="choice"><input type="radio" name="desk" value="幹事"><span>幹事</span></label>
+    </div>
+    <button class="btn" id="loginBtn">始める</button>
+    <p class="error" id="loginErr" role="alert"></p>
+  </form>
+
+  <div id="main" hidden>
+    <div class="bar"><b>真砂中同窓会</b><span id="deskName"></span></div>
+
+    <section class="view stack" id="v-scan">
+      <div class="cam"><video id="video" playsinline muted autoplay></video><p id="camMsg">カメラを準備しています</p></div>
+      <p id="scanMsg" role="status">来場者のQRコードを枠に入れてください。</p>
+      <div class="under">
+        <button class="btn-text" type="button" id="camRestart">カメラを入れ直す</button>
+        <label class="btn-text">写真を撮って読む<input type="file" id="photo" accept="image/*" capture="environment"></label>
+      </div>
+    </section>
+
+    <section class="view stack" id="v-person" tabindex="-1" hidden></section>
+
+    <section class="view" id="v-find" hidden>
+      <input class="input" id="findQ" type="search" placeholder="名前を漢字かひらがなで" aria-label="名前で探す" autocomplete="off">
+      <div class="rows" id="findList"></div>
+    </section>
+
+    <section class="view" id="v-status" hidden>
+      <div class="count"><b id="nIn">–</b><span id="nAll"></span></div>
+      <div class="bargraph"><i id="barIn" style="width:0"></i></div>
+      <p id="nSub"></p>
+      <div class="choices two" role="radiogroup" aria-label="一覧の種類" style="margin-top:14px">
+        <label class="choice"><input type="radio" name="kind" value="yet" checked><span id="kYet">未到着</span></label>
+        <label class="choice"><input type="radio" name="kind" value="in"><span id="kIn">入場済み</span></label>
+      </div>
+      <div class="rows" id="statusList"></div>
+      <p class="sub" id="statusAt" role="status"></p>
+      <div class="links"><button class="btn-text" type="button" id="reload">今すぐ更新</button><a class="btn-text" href="roster.html">印刷用の名簿</a><a class="btn-text" href="poster.html">QRポスター</a><button class="btn-text" type="button" id="logout">この端末での利用を終える</button></div>
+    </section>
+
+    <nav aria-label="画面の切り替え">
+      <button type="button" data-v="scan">QRを読む</button>
+      <button type="button" data-v="find">名前で探す</button>
+      <button type="button" data-v="status">入場状況</button>
+    </nav>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="jsQR.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  var $ = App.$, el = App.el, staff = App.staff;
+  var view = '', people = [], stream = null, scanning = false, busy = false, lastBad = '', poll = 0, doneToken = '', doneUntil = 0;
+
+  // ── ログイン ──
+  $('login').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var pass = $('pass').value, desk = this.elements.desk.value;
+    if (!pass || !desk) { $('loginErr').textContent = !pass ? '合言葉を入れてください。' : '自分の場所を選んでください。'; return; }
+    $('loginBtn').disabled = true; $('loginErr').textContent = '';
+    var r = await App.api('login', { pass: pass });
+    $('loginBtn').disabled = false;
+    if (!r.ok) { $('loginErr').textContent = r.message; return; }
+    staff.set(pass, desk); start();
+  });
+  function start() {
+    var s = staff.get();
+    $('login').hidden = !!s; $('main').hidden = !s;
+    if (!s) { stopCam(); return; }
+    $('deskName').textContent = s.desk;
+    show(s.desk === '幹事' ? 'status' : 'scan'); load();
+  }
+  function logout() { staff.clear(); clearInterval(poll); $('pass').value = ''; start(); }
+  $('logout').addEventListener('click', logout);
+  function denied(r) { if (r.code === 'PASS') { logout(); $('loginErr').textContent = r.message; return true; } return false; }
+
+  // ── 画面の切り替え ──
+  function show(v) {
+    view = v;
+    ['scan', 'person', 'find', 'status'].forEach(function (k) { $('v-' + k).hidden = k !== v; });
+    document.querySelectorAll('nav button').forEach(function (b) { b.setAttribute('aria-current', String(b.dataset.v === v)); });
+    scanning = v === 'scan'; window.scrollTo(0, 0);
+    if (v === 'scan') { lastBad = ''; scanMsg('来場者のQRコードを枠に入れてください。'); startCam(); }
+    clearInterval(poll);
+    if (v === 'status' || v === 'find') { load(); poll = setInterval(function () { if (!document.hidden) load(); }, 20000); }
+    if (v === 'person') $('v-person').focus({ preventScroll: true });
+  }
+  document.querySelectorAll('nav button').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.v); }); });
+
+  // ── カメラ ──
+  function scanMsg(t, bad) { $('scanMsg').textContent = t; $('scanMsg').className = bad ? 'error' : ''; }
+  function camLive() { return stream && stream.getVideoTracks().some(function (t) { return t.readyState === 'live' && !t.muted; }); }
+  function stopCam() { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+  var starting = false;
+  async function startCam() {
+    if (camLive()) { $('video').play().catch(function () {}); return; }
+    if (starting) return;
+    starting = true; stopCam(); $('camMsg').hidden = false; $('camMsg').textContent = 'カメラを準備しています';
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+      $('video').srcObject = stream; await $('video').play(); $('camMsg').hidden = true;
+    } catch (e) {
+      $('camMsg').textContent = 'カメラを使えません。Safariの設定でカメラを許可するか、下の「写真を撮って読む」を使ってください。';
+    } finally { starting = false; }
+  }
+  $('camRestart').addEventListener('click', function () { stopCam(); startCam(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !$('main').hidden) { if (view === 'scan') startCam(); if (view === 'status' || view === 'find') load(); } });
+
+  var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+  function decode(src, w, h, crop) {
+    var s = crop ? Math.min(w, h) : 0, max = crop ? 560 : 1400;
+    var sw = crop ? s : w, sh = crop ? s : h, k = Math.min(1, max / Math.max(sw, sh));
+    canvas.width = Math.round(sw * k); canvas.height = Math.round(sh * k);
+    ctx.drawImage(src, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, canvas.width, canvas.height);
+    var d = ctx.getImageData(0, 0, canvas.width, canvas.height), r = jsQR(d.data, d.width, d.height, { inversionAttempts: 'dontInvert' });
+    return r && r.data;
+  }
+  setInterval(function () {
+    var v = $('video');
+    if (!scanning || busy || document.hidden || v.readyState < 2 || !v.videoWidth) return;
+    var text = decode(v, v.videoWidth, v.videoHeight, true);
+    if (!text || text === lastBad || (text === doneToken && Date.now() < doneUntil)) return;   // 直前の人のQRは5秒だけ読み飛ばす
+    lookup(text);
+  }, 140);
+  $('photo').addEventListener('change', function () {
+    var f = this.files[0], input = this; if (!f) return;
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function () { var t = decode(img, img.naturalWidth, img.naturalHeight, false); URL.revokeObjectURL(url); input.value = ''; t ? lookup(t) : scanMsg('写真からQRコードを読めませんでした。近づけて、もう一度撮ってください。', true); };
+    img.onerror = function () { input.value = ''; scanMsg('写真を開けませんでした。もう一度撮ってください。', true); };
+    img.src = url;
+  });
+
+  // ── 1人分の確認 ──
+  async function lookup(token) {
+    if (busy) return; busy = true; scanMsg('名簿と照合しています');
+    var r = await staff.api('lookup', { token: token }); busy = false;
+    if (denied(r)) return;
+    if (!r.ok) { lastBad = r.code === 'NETWORK' || r.code === 'SERVER' ? '' : token; if (!lastBad) { scanning = false; setTimeout(function () { scanning = view === 'scan'; }, 2500); } scanMsg(r.message, true); return; }
+    card({ person: r.person, age: r.age, token: token, admitted: r.admitted, conflict: r.ageConflict });
+  }
+  function facts(p) {
+    return el('dl', { 'class': 'facts' }, [
+      el('div', {}, [el('dt', { text: 'クラス' }), el('dd', { text: p.cls })]),
+      el('div', {}, [el('dt', { text: '紙の名簿' }), el('dd', { text: 'No.' + p.id })]),
+      el('div', {}, [el('dt', { text: '名札' }), el('dd', { text: p.group + '行' })])]);
+  }
+  function who(p) { return el('div', { 'class': 'who' }, [el('p', { 'class': 'name', text: p.name }), el('p', { 'class': 'kana', text: p.kana })]); }
+  function ageBox(age, quiet) { return el('p', { 'class': 'age' + (age === '20歳未満' ? ' minor' : '') }, [age, age === '20歳未満' && !quiet ? el('small', { text: '名札にシールを貼る' }) : null]); }
+  function nextBtn(text) { return el('button', { 'class': 'btn btn-line', type: 'button', text: text || '次の人へ', onclick: function () { show('scan'); } }); }
+  function paint(nodes) { $('v-person').replaceChildren.apply($('v-person'), nodes.filter(Boolean)); show('person'); }
+
+  function already(p, a) {
+    paint([el('div', { 'class': 'notice stop', role: 'alert' }, [el('strong', { text: '入場済みです' }), a.at + 'に' + a.desk + 'で受付しています。入場させずに、ほかの幹事と確認してください。']), who(p), facts(p), ageBox(a.age, true), nextBtn()]);
+  }
+  function card(c) {
+    if (c.admitted) return already(c.person, c.admitted);
+    var ask = c.conflict || !c.token, age = ask ? '' : c.age, opId = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    var ageArea = el('div'), err = el('p', { 'class': 'error', role: 'alert' });
+    var go = el('button', { 'class': 'btn', type: 'button', onclick: admit });
+    function sync() {
+      if (!ask) ageArea.replaceChildren(ageBox(age));
+      go.disabled = !age; go.textContent = '本人と確認して入場';
+    }
+    if (ask) {
+      ageArea.append(
+        c.conflict ? el('div', { 'class': 'notice warn', style: 'margin-bottom:12px' }, [el('strong', { text: '年齢の回答が食い違っています' }), 'この人の名前で「20歳以上」と「20歳未満」の両方の回答があります。']) : null || '',
+        el('p', { text: '年齢を口頭で確認して選んでください。', style: 'margin-bottom:8px;font-weight:600' }),
+        el('div', { 'class': 'choices two', role: 'radiogroup', 'aria-label': '年齢' }, ['20歳以上', '20歳未満'].map(function (a) {
+          return el('label', { 'class': 'choice' }, [el('input', { type: 'radio', name: 'pAge', value: a, onchange: function () { age = a; sync(); } }), el('span', { text: a })]);
+        })));
+    }
+    async function admit() {
+      go.disabled = true; go.textContent = '記録しています'; err.textContent = '';
+      var r = await staff.api('admit', { id: c.person.id, age: age, token: c.token || '', opId: opId });
+      if (denied(r)) return;
+      if (r.code === 'ALREADY') return already(r.person, r.admitted);
+      if (!r.ok) { sync(); err.textContent = r.message; return; }
+      doneToken = c.token || ''; done(c.person, age);
+    }
+    sync();
+    paint([who(c.person), facts(c.person), ageArea, go, err,
+      el('button', { 'class': 'btn btn-line', type: 'button', text: '本人と確認できず、入場させない', onclick: function () { show('scan'); } })]);
+  }
+  function done(p, age) {
+    var minor = age === '20歳未満', next = el('button', { 'class': 'btn', type: 'button', text: '次の人へ', disabled: minor, onclick: function () { doneUntil = Date.now() + 5000; show('scan'); } });
+    paint([
+      el('div', { 'class': 'notice done', role: 'status' }, [el('strong', { text: p.name + ' さんの入場を記録しました' })]),
+      el('ul', { 'class': 'todo' }, [
+        el('li', {}, ['紙の名簿 ', el('b', { text: 'No.' + p.id }), minor ? ' の「入場」「20歳未満」に印' : ' の「入場」に印']),
+        el('li', {}, [el('b', { text: p.group + '行' }), ' の名札を渡す'])]),
+      minor ? el('label', { 'class': 'seal' }, [el('input', { type: 'checkbox', onchange: function () { next.disabled = !this.checked; } }), '名札にシールを貼った']) : null,
+      next,
+      undoBtn(p, function () { show('scan'); })]);
+  }
+  // 取り消しは2回押して確定する
+  function undoBtn(p, after) {
+    var armed = false, b = el('button', { 'class': 'btn-text', type: 'button', text: '入場を取り消す', onclick: async function () {
+      if (!armed) { armed = true; b.textContent = 'もう一度押すと取り消します'; b.classList.add('error'); setTimeout(function () { armed = false; b.textContent = '入場を取り消す'; b.classList.remove('error'); }, 4000); return; }
+      b.disabled = true; var r = await staff.api('undo', { id: p.id });
+      if (denied(r)) return; if (!r.ok) { b.disabled = false; b.textContent = r.message; return; } after();
+    } });
+    return b;
+  }
+
+  // ── 一覧 ──
+  async function load() {
+    var r = await staff.api('status', {}, { tries: 3 });
+    if (denied(r)) return;
+    if (!r.ok) { $('statusAt').textContent = r.message; return; }
+    people = r.people; $('trial').hidden = !r.trial;
+    $('statusAt').textContent = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' 時点。20秒ごとに更新します。';
+    renderStatus(); renderFind();
+  }
+  function info(p) { return el('span', {}, [el('b', { text: p.name }), el('span', { 'class': 'sub', text: p.cls + '組　No.' + p.id + '　' + (p.admitted ? p.admitted.at + ' ' + p.admitted.desk + '　' + p.admitted.age : p.kana) })]); }
+  function grouped(list, row) {
+    var out = [], g = '';
+    list.forEach(function (p) { if (p.group !== g) { g = p.group; out.push(el('p', { 'class': 'grp', text: g + '行' })); } out.push(row(p)); });
+    return out;
+  }
+  function renderStatus() {
+    var inn = people.filter(function (p) { return p.admitted; }), yet = people.filter(function (p) { return !p.admitted; });
+    var minors = inn.filter(function (p) { return p.admitted.age === '20歳未満'; }).length;
+    $('nIn').textContent = inn.length; $('nAll').textContent = '/ ' + people.length + '名が入場';
+    $('barIn').style.width = (people.length ? inn.length / people.length * 100 : 0) + '%';
+    $('nSub').textContent = '入場した人のうち20歳未満は' + minors + '名';
+    $('kYet').textContent = '未到着 ' + yet.length; $('kIn').textContent = '入場済み ' + inn.length;
+    var kind = document.querySelector('input[name=kind]:checked').value;
+    if (document.querySelector('#statusList .error')) return;   // 取り消しの確認中は書き換えない
+    $('statusList').replaceChildren.apply($('statusList'), kind === 'yet'
+      ? grouped(yet, function (p) { return el('div', { 'class': 'row' }, [info(p)]); })
+      : inn.sort(function (a, b) { return a.admitted.at < b.admitted.at ? 1 : a.admitted.at > b.admitted.at ? -1 : a.id - b.id; }).map(function (p) { return el('div', { 'class': 'row' }, [info(p), undoBtn(p, load)]); }));
+  }
+  document.querySelectorAll('input[name=kind]').forEach(function (i) { i.addEventListener('change', renderStatus); });
+  $('reload').addEventListener('click', load);
+  function renderFind() {
+    var raw = $('findQ').value.trim(), k = App.kana(raw);
+    var list = raw ? people.filter(function (p) { return p.name.indexOf(raw) >= 0 || (k && k.length === raw.normalize('NFKC').length && p.kana.indexOf(k) >= 0); }) : people;
+    $('findList').replaceChildren.apply($('findList'), list.length ? grouped(list, function (p) {
+      return el('button', { type: 'button', 'class': 'row', onclick: function () { card({ person: p, admitted: p.admitted }); } }, [info(p), el('span', { 'class': p.admitted ? 'in' : 'sub', text: p.admitted ? '入場済み' : '未到着' })]);
+    }) : [el('p', { text: '名簿に見つかりません。', style: 'padding:16px 0' })]);
+  }
+  $('findQ').addEventListener('input', renderFind);
+
+  start();
+})();
+</script>
+</body>
+</html>
